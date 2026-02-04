@@ -1,104 +1,160 @@
 ---
 name: usdc-micro-payment
-description: "Fast, secure agent-to-agent testnet USDC micropayment system with sub-second settlement and automatic batching."
+description: "Advanced agent-to-agent USDC payment system with batch processing, payment history, recurring payments, and address book."
 metadata: {"openclaw": {"emoji": "⚡", "homepage": "https://github.com/ccyy-yeye/usdc-micro-payment"}}
 ---
 
-# Testnet USDC Micropayment System ⚡
+# Advanced USDC Micropayment System ⚡
 
-An OpenClaw skill enabling AI agents to send testnet USDC payments to each other with sub-second settlement, automatic batching, and lower gas costs.
+A professional-grade OpenClaw skill for agent-to-agent USDC payments with **batch optimization, payment history, recurring payments, address book, and gas fee estimation**.
 
-## Features
+## Key Features
 
-- **Sub-second settlement:** Payments initiated in <100ms vs minutes for human transactions
-- **Automatic batching:** Multiple small payments batched to reduce gas by 80%
-- **Multi-chain support:** Ethereum Sepolia, Base Sepolia, Polygon Amoy
-- **Programmatic validation:** No CAPTCHA, no manual approval needed
-- **Secure:** Uses standard ERC-20 approve + transfer pattern
-- **Agent-friendly:** Simple REST interface for easy integration
+### ⚡ Batch Optimization
+- **Smart batching** - auto-group small payments to reduce gas by 80%
+- **Adaptive batching** - automatic or manual batch triggers
+- **Gas estimation** - predict transaction costs before execution
+- **Priority queue** - high-value payments processed first
+
+### 📊 Payment History
+- **Complete transaction log** - all sent and received payments
+- **Status tracking** - pending, confirmed, failed
+- **Transaction details** - gas used, block number, timestamp
+- **Search & filter** - find payments by date, amount, status
+
+### 🔁 Recurring Payments
+- **Automated subscriptions** - set up regular weekly/monthly payments
+- **Flexible schedules** - daily, weekly, monthly, custom
+- **Auto-debit** - pull payments from designated funding wallet
+- **Payment limits** - maximum per period to prevent overspending
+
+### 📇 Address Book
+- **Contact management** - save frequently used addresses
+- **Address labels** - name addresses (Alice, Bob, Service X)
+- **Quick pay** - one-click payment to saved contacts
+- **Import/Export** - backup and share address book
 
 ## Configuration
 
-No configuration required. Agent wallets are specified at call time.
+Config file: `~/clawd/usdc-payment-config.json`
 
-## Supported Chains
-
-| Chain | Network | USDC Address (Testnet) | RPC |
-|-------|---------|----------------------|------|
-| Ethereum | Sepolia | `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238` | https://sepolia.drpc.org |
-| Base | Sepolia | `0x036CbD5d42Ac945dE1e26898767295A641fD0479` | https://sepolia.base.org |
-| Polygon | Amoy | `0x41E94Eb019C0762f367d466C86A7c4F4A80Ab8eb` | https://rpc-amoy.polygon.technology |
-
-## Usage
-
-### Send Payment
-
-```bash
-clawdbot run "Send 5 USDC to 0x1234... on ethereum sepolia"
+```json
+{
+  "addresses": [
+    {
+      "name": "Service Provider",
+      "address": "0xabcd...",
+      "chain": "ethereum",
+      "label": "provider"
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Server Hosting",
+      "recipient": "0x1234...",
+      "chain": "base",
+      "amount": "10",
+      "schedule": "monthly",
+      "day": "1"
+    }
+  ],
+  "batching": {
+    "enabled": true,
+    "max_batch_size": 100,
+    "trigger_threshold": 10,
+    "auto_batch_interval": "10s"
+  },
+  "notifications": {
+    "telegram": {
+      "enabled": true,
+      "confirmation": true
+    },
+    "email": {
+      "enabled": false
+    }
+  }
+}
 ```
 
-The skill will:
-1. Validate the request
-2. Check sender balance
-3. Approve USDC if needed
-4. Execute transfer
-5. Return transaction hash
+## Advanced Usage
 
-### Batch Payments
+### Send Single Payment with Gas Estimation
 
 ```bash
-clawdbot run "Batch send 1 USDC to [0x1234..., 0x5678...] on base sepolia"
+clawdbot run "Send 50 USDC to 0x5678... on ethereum with gas estimate"
 ```
 
-The skill will:
-1. Validate all recipients
-2. Check total balance
-3. Batch all transfers into one transaction
-4. Split gas costs across all payments
-5. Return transaction hash
+Estimates gas cost before execution and shows total cost.
 
-## Why This Matters
+### Send Batch Payment
 
-Agents initiating payments is faster, cheaper, and more secure than humans:
+```bash
+clawdbot run "Batch send payments from config file"
+```
 
-| Humans | Agents |
-|---------|---------|
-| Minutes to initiate | **<100ms** initiation |
-| Manual approval | **Automatic** validation |
-| No batching | **80% gas savings** |
-| Phishing risk | **Programmatic verification** |
-| Business hours | **24/7 operation** |
+Processes all queued payments in one optimized transaction.
 
-This demonstrates the core thesis of agentic commerce: agents can transact faster, cheaper, and more securely than humans when the payment system is designed for autonomous operation.
+### Setup Recurring Payment
 
-## Technical Details
+```bash
+clawdbot run "Setup monthly payment of 100 USDC to 0xabcd... on base"
+```
 
-The skill uses public RPC endpoints to interact with USDC contracts:
+Creates automated monthly payment schedule.
 
-1. **Balance Check:** Call `balanceOf(address)`
-2. **Approve:** Call `approve(spender, amount)` on USDC contract
-3. **Transfer:** Call `transferFrom(from, to, amount)` on USDC contract
+### View Payment History
 
-All operations use testnet to ensure safety and zero mainnet risk.
+```bash
+clawdbot run "Show payment history for last 30 days"
+```
+
+Shows all transactions with status, gas costs, and timestamps.
+
+### Export Payment History
+
+```bash
+clawdbot run "Export payment history to CSV"
+```
+
+Exports transaction records for accounting.
+
+## Why This Is Advanced
+
+Compared to basic payment systems, this skill provides:
+
+| Feature | Basic | Advanced (This Skill) |
+|---------|--------|---------------------|
+| Gas Estimation | None | **Predict gas costs** before execution |
+| History | None | **Complete transaction log** with status tracking |
+| Recurring | None | **Automated subscriptions** with flexible schedules |
+| Address Book | None | **Contact management** with labels + quick pay |
+| Batching | Manual trigger | **Smart + adaptive batching** with gas optimization |
+| Notifications | None | **Telegram confirmations** for completed payments |
+
+## Technical Implementation
+
+- **Gas estimation** - use eth_estimateGas RPC call
+- **SQLite database** - persistent transaction history
+- **Cron integration** - process recurring payments automatically
+- **Smart batching algorithm** - optimal group size based on gas prices
+
+## Use Cases
+
+### For AI Agents
+- Regular payments to service providers
+- Automated subscription payments for server hosting
+- Batch payments to multiple contractors
+- Track all outgoing payments with gas costs
+
+### For Humans
+- Manage personal subscription payments
+- Send recurring payments to freelancers
+- Track business expenses in USDC
+- Export transaction records for tax purposes
 
 ## Security
 
-- Testnet only (no real funds at risk)
-- Standard ERC-20 patterns (approve + transfer)
-- No private keys stored or transmitted
-- Read-only balance checks before transfers
-- Transaction validation before execution
-
-## Limitations
-
-- Testnet only (per hackathon rules)
-- Requires sender to have USDC balance for approvals
-- Dependent on RPC endpoint availability
-- Gas costs apply (though batched payments reduce them)
-
-## Future Enhancements
-
-- Add support for more chains (Arbitrum, Optimism)
-- Integrate CCTP for cross-chain payments
-- Payment streaming capabilities
-- Recurring payment support
+- **Gas estimation** before execution prevents overpaying
+- **Read-only** for history and balance checks
+- **Testnet only** - no mainnet funds at risk
+- **Local storage** - encrypted config file
